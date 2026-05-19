@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ganadería">
+    <meta name="description" content="Control completo de explotación ganadera">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Ganadería - Control de Explotación</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">🐄 Ganadería</div>
+        </div>
+        <ul class="nav-links">
+            <li class="active" data-section="dashboard"><a href="#dashboard"><span class="icon">📊</span> Dashboard</a></li>
+            <li data-section="vacas"><a href="#vacas"><span class="icon">🐄</span> Vacas</a></li>
+            <li data-section="produccion"><a href="#produccion"><span class="icon">🥛</span> Producción</a></li>
+            <li data-section="partos"><a href="#partos"><span class="icon">🐂</span> Partos</a></li>
+            <li data-section="sanidad"><a href="#sanidad"><span class="icon">💉</span> Sanidad</a></li>
+            <li data-section="gastos"><a href="#gastos"><span class="icon">💸</span> Gastos</a></li>
+            <li data-section="ingresos"><a href="#ingresos"><span class="icon">💰</span> Ingresos</a></li>
+            <li data-section="calendario"><a href="#calendario"><span class="icon">📅</span> Calendario</a></li>
+            <li data-section="ranking"><a href="#ranking"><span class="icon">🏆</span> Ranking</a></li>
+            <li data-section="informes"><a href="#informes"><span class="icon">📈</span> Informes</a></li>
+        </ul>
+    </nav>
+
+    <main id="mainContent">
+        <header class="top-bar">
+            <button class="menu-toggle" id="menuToggle">☰</button>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="top-actions">
+                <button class="btn-excel" id="btnExportExcel" title="Exportar a Excel">📊 Excel</button>
+                <button class="btn-backup-rapido" id="btnBackupRapido" title="Backup rápido">⚡ Backup</button>
+                <button class="btn-sync" id="btnSync" title="Sincronizar dispositivos">🔄 Sync</button>
+                <button class="btn-import" id="btnImport" title="Importar datos">📂 Importar</button>
+                <input type="file" id="importFile" accept=".json" style="display:none">
+                <button class="btn-reset" id="btnReset" title="Borrar todos los datos">🗑️ Reset</button>
+                <button class="btn-theme" id="btnTheme" title="Modo oscuro/claro">🌙</button>
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">🐄</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalVacas">0</span>
+                        <span class="stat-label">Total Vacas</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">🥛</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="prodHoy">0 L</span>
+                        <span class="stat-label">Producción Hoy</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">💰</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="ingresoMes">0 €</span>
+                        <span class="stat-label">Ingresos Mes</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">💸</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="gastoMes">0 €</span>
+                        <span class="stat-label">Gastos Mes</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">📊</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="beneficioMes">0 €</span>
+                        <span class="stat-label">Beneficio Mes</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon animated-icon">🐂</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="partosProx">0</span>
+                        <span class="stat-label">Partos Próximos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>Últimos Movimientos</h3>
+                    <div id="ultimosMovimientos" class="movimientos-list"></div>
+                </div>
+                <div class="card">
+                    <h3>Gastos por Categoría (Mes)</h3>
+                    <canvas id="chartGastosMes"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Producción Semanal (Litros)</h3>
+                    <canvas id="chartProduccionSemana"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Alertas</h3>
+                    <div id="alertas" class="alertas-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VACAS -->
+        <section id="vacas" class="section">
+            <div class="section-header">
+                <h2>Gestión del Rebaño</h2>
+                <button class="btn-primary" id="btnAddVaca">+ Añadir Vaca</button>
+            </div>
+            <div class="filters-bar">
+                <input type="text" id="searchVaca" placeholder="Buscar por nombre o nº..." class="search-input">
+                <select id="filterEstado" class="filter-select">
+                    <option value="">Todos los estados</option>
+                    <option value="ordeño">En ordeño</option>
+                    <option value="seca">Seca</option>
+                    <option value="gestante">Gestante</option>
+                    <option value="ternera">Ternera</option>
+                    <option value="baja">Baja</option>
+                </select>
+            </div>
+            <div id="vacasGrid" class="vacas-grid"></div>
+        </section>
+
+        <!-- PRODUCCIÓN -->
+        <section id="produccion" class="section">
+            <div class="section-header">
+                <h2>Registro de Producción</h2>
+                <button class="btn-primary" id="btnAddProduccion">+ Registrar Producción</button>
+            </div>
+            <div class="produccion-form-container" id="produccionFormContainer" style="display:none;">
+                <form id="produccionForm" class="form-card">
+                    <h3>Nuevo Registro de Producción</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="prodFecha">Fecha</label>
+                            <input type="date" id="prodFecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodVaca">Vaca</label>
+                            <select id="prodVaca" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodManana">Mañana (L)</label>
+                            <input type="number" id="prodManana" step="0.1" min="0" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodTarde">Tarde (L)</label>
+                            <input type="number" id="prodTarde" step="0.1" min="0" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="prodTotal">Total (L)</label>
+                            <input type="number" id="prodTotal" step="0.1" min="0" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="prodNotas">Notas</label>
+                            <input type="text" id="prodNotas" placeholder="Observaciones...">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" id="cancelProduccion">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="produccion-resumen">
+                <div class="resumen-cards">
+                    <div class="resumen-card"><span class="resumen-label">Total Hoy</span><span class="resumen-value" id="prodTotalHoy">0 L</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Media/Vaca</span><span class="resumen-value" id="prodMediaHoy">0 L</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Total Semana</span><span class="resumen-value" id="prodTotalSemana">0 L</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Total Mes</span><span class="resumen-value" id="prodTotalMes">0 L</span></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="tablaProduccion" class="data-table">
+                    <thead><tr><th>Fecha</th><th>Vaca</th><th>Mañana (L)</th><th>Tarde (L)</th><th>Total (L)</th><th>Notas</th><th>Acciones</th></tr></thead>
+                    <tbody id="produccionBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PARTOS -->
+        <section id="partos" class="section">
+            <div class="section-header">
+                <h2>Control de Partos</h2>
+                <button class="btn-primary" id="btnAddParto">+ Registrar Parto</button>
+            </div>
+            <div class="partos-form-container" id="partosFormContainer" style="display:none;">
+                <form id="partoForm" class="form-card">
+                    <h3>Nuevo Registro de Parto</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="partoVaca">Vaca</label>
+                            <select id="partoVaca" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="partoFecha">Fecha de Parto</label>
+                            <input type="date" id="partoFecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="partoInseminacion">Fecha Inseminación</label>
+                            <input type="date" id="partoInseminacion">
+                        </div>
+                        <div class="form-group">
+                            <label for="partoTipo">Tipo de Parto</label>
+                            <select id="partoTipo">
+                                <option value="normal">Normal</option>
+                                <option value="asistido">Asistido</option>
+                                <option value="cesarea">Cesárea</option>
+                                <option value="gemelar">Gemelar</option>
+                                <option value="aborto">Aborto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="partoCria">Tipo de Cría</label>
+                            <select id="partoCria">
+                                <option value="ternera">Ternera</option>
+                                <option value="becerro">Becerro</option>
+                                <option value="gemelos">Gemelos</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="partoDiasSecos">Días en Seco</label>
+                            <input type="number" id="partoDiasSecos" min="0" placeholder="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="partoPesoCria">Peso Cría (kg)</label>
+                            <input type="number" id="partoPesoCria" step="0.1" min="0" placeholder="40">
+                        </div>
+                        <div class="form-group">
+                            <label for="partoVivo">Cría Viva</label>
+                            <select id="partoVivo">
+                                <option value="si">Sí</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="partoNotas">Notas</label>
+                            <textarea id="partoNotas" rows="2" placeholder="Observaciones del parto..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" id="cancelParto">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="partos-resumen">
+                <div class="resumen-cards">
+                    <div class="resumen-card"><span class="resumen-label">Partos este Año</span><span class="resumen-value" id="partosAnio">0</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Gestantes Actuales</span><span class="resumen-value" id="gestantesAct">0</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Días Secos Medio</span><span class="resumen-value" id="diasSecosMedio">0</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Tasa Natalidad</span><span class="resumen-value" id="tasaNatalidad">0%</span></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="tablaPartos" class="data-table">
+                    <thead><tr><th>Fecha</th><th>Vaca</th><th>Inseminación</th><th>Tipo</th><th>Cría</th><th>Días Secos</th><th>Peso</th><th>Viva</th><th>Notas</th><th>Acciones</th></tr></thead>
+                    <tbody id="partosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SANIDAD -->
+        <section id="sanidad" class="section">
+            <div class="section-header">
+                <h2>Historial Sanitario</h2>
+                <button class="btn-primary" id="btnAddSanidad">+ Registrar Tratamiento</button>
+            </div>
+            <div class="sanidad-form-container" id="sanidadFormContainer" style="display:none;">
+                <form id="sanidadForm" class="form-card">
+                    <h3>Nuevo Registro Sanitario</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="sanidadFecha">Fecha</label>
+                            <input type="date" id="sanidadFecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sanidadVaca">Vaca</label>
+                            <select id="sanidadVaca" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sanidadTipo">Tipo</label>
+                            <select id="sanidadTipo" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="vacunacion">💉 Vacunación</option>
+                                <option value="tratamiento">💊 Tratamiento</option>
+                                <option value="desparasitacion">🪱 Desparasitación</option>
+                                <option value="revision">🩺 Revisión Veterinaria</option>
+                                <option value="inseminacion">🧬 Inseminación</option>
+                                <option value="otro">📋 Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sanidadProducto">Producto / Medicamento</label>
+                            <input type="text" id="sanidadProducto" placeholder="Nombre del producto...">
+                        </div>
+                        <div class="form-group">
+                            <label for="sanidadVeterinario">Veterinario</label>
+                            <input type="text" id="sanidadVeterinario" placeholder="Nombre del veterinario...">
+                        </div>
+                        <div class="form-group">
+                            <label for="sanidadCoste">Coste (€)</label>
+                            <input type="number" id="sanidadCoste" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="sanidadDiagnostico">Diagnóstico / Motivo</label>
+                            <textarea id="sanidadDiagnostico" rows="2" placeholder="Descripción del problema o motivo..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="sanidadNotas">Notas</label>
+                            <textarea id="sanidadNotas" rows="2" placeholder="Observaciones adicionales..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" id="cancelSanidad">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="sanidad-resumen">
+                <div class="resumen-cards">
+                    <div class="resumen-card"><span class="resumen-label">Registros este Año</span><span class="resumen-value" id="sanidadAnio">0</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Coste Total Año</span><span class="resumen-value" id="sanidadCosteAnio">0 €</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Vacunaciones</span><span class="resumen-value" id="sanidadVacunas">0</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Tratamientos</span><span class="resumen-value" id="sanidadTratamientos">0</span></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="tablaSanidad" class="data-table">
+                    <thead><tr><th>Fecha</th><th>Vaca</th><th>Tipo</th><th>Producto</th><th>Diagnóstico</th><th>Veterinario</th><th>Coste</th><th>Acciones</th></tr></thead>
+                    <tbody id="sanidadBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- GASTOS -->
+        <section id="gastos" class="section">
+            <div class="section-header">
+                <h2>Control de Gastos</h2>
+                <button class="btn-primary" id="btnAddGasto">+ Añadir Gasto</button>
+            </div>
+            <div class="gasto-form-container" id="gastoFormContainer" style="display:none;">
+                <form id="gastoForm" class="form-card">
+                    <h3>Nuevo Gasto</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="gastoFecha">Fecha</label><input type="date" id="gastoFecha" required></div>
+                        <div class="form-group">
+                            <label for="gastoCategoria">Categoría</label>
+                            <select id="gastoCategoria" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="veterinario">🏥 Veterinario</option>
+                                <option value="piensos">🌾 Piensos / Alimentación</option>
+                                <option value="taller">🔧 Taller / Maquinaria</option>
+                                <option value="seguros">📋 Seguros</option>
+                                <option value="luz">💡 Luz / Electricidad</option>
+                                <option value="agua">💧 Agua</option>
+                                <option value="combustible">⛽ Combustible</option>
+                                <option value="semillas">🌱 Semillas / Abonos</option>
+                                <option value="personal">👷 Personal</option>
+                                <option value="administracion">📝 Administración / Gestoría</option>
+                                <option value="mantenimiento">🏚️ Mantenimiento</option>
+                                <option value="otro">📦 Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="gastoImporte">Importe (€)</label><input type="number" id="gastoImporte" step="0.01" min="0" required placeholder="0.00"></div>
+                        <div class="form-group"><label for="gastoProveedor">Proveedor</label><input type="text" id="gastoProveedor" placeholder="Nombre del proveedor..."></div>
+                        <div class="form-group full-width"><label for="gastoDescripcion">Descripción</label><input type="text" id="gastoDescripcion" placeholder="Detalle del gasto..." required></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar Gasto</button>
+                        <button type="button" class="btn-secondary" id="cancelGasto">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="gastos-resumen">
+                <div class="resumen-cards">
+                    <div class="resumen-card"><span class="resumen-label">Gastos Mes</span><span class="resumen-value" id="gastoTotalMes">0 €</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Gastos Año</span><span class="resumen-value" id="gastoTotalAnio">0 €</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Media Mensual</span><span class="resumen-value" id="gastoMediaMensual">0 €</span></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="tablaGastos" class="data-table">
+                    <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>Importe</th><th>Acciones</th></tr></thead>
+                    <tbody id="gastosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- INGRESOS -->
+        <section id="ingresos" class="section">
+            <div class="section-header">
+                <h2>Control de Ingresos</h2>
+                <button class="btn-primary" id="btnAddIngreso">+ Añadir Ingreso</button>
+            </div>
+            <div class="ingreso-form-container" id="ingresoFormContainer" style="display:none;">
+                <form id="ingresoForm" class="form-card">
+                    <h3>Nuevo Ingreso</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="ingresoFecha">Fecha</label><input type="date" id="ingresoFecha" required></div>
+                        <div class="form-group">
+                            <label for="ingresoCategoria">Categoría</label>
+                            <select id="ingresoCategoria" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="leche">🥛 Venta de Leche</option>
+                                <option value="ganado">🐄 Venta de Ganado</option>
+                                <option value="terneros">🐂 Venta de Terneros</option>
+                                <option value="subvencion">🏛️ Subvenciones</option>
+                                <option value="otro">💰 Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="ingresoImporte">Importe (€)</label><input type="number" id="ingresoImporte" step="0.01" min="0" required placeholder="0.00"></div>
+                        <div class="form-group"><label for="ingresoCliente">Cliente / Entidad</label><input type="text" id="ingresoCliente" placeholder="Nombre del comprador..."></div>
+                        <div class="form-group full-width"><label for="ingresoDescripcion">Descripción</label><input type="text" id="ingresoDescripcion" placeholder="Detalle del ingreso..." required></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar Ingreso</button>
+                        <button type="button" class="btn-secondary" id="cancelIngreso">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="ingresos-resumen">
+                <div class="resumen-cards">
+                    <div class="resumen-card"><span class="resumen-label">Ingresos Mes</span><span class="resumen-value" id="ingresoTotalMes">0 €</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Ingresos Año</span><span class="resumen-value" id="ingresoTotalAnio">0 €</span></div>
+                    <div class="resumen-card"><span class="resumen-label">Media Mensual</span><span class="resumen-value" id="ingresoMediaMensual">0 €</span></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="tablaIngresos" class="data-table">
+                    <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Cliente</th><th>Importe</th><th>Acciones</th></tr></thead>
+                    <tbody id="ingresosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- CALENDARIO -->
+        <section id="calendario" class="section">
+            <div class="section-header">
+                <h2>Calendario de Eventos</h2>
+                <button class="btn-primary" id="btnAddEvento">+ Añadir Evento</button>
+            </div>
+            <div class="evento-form-container" id="eventoFormContainer" style="display:none;">
+                <form id="eventoForm" class="form-card">
+                    <h3>Nuevo Evento</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="eventoFecha">Fecha</label><input type="date" id="eventoFecha" required></div>
+                        <div class="form-group">
+                            <label for="eventoTipo">Tipo</label>
+                            <select id="eventoTipo" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="vacunacion">💉 Vacunación</option>
+                                <option value="parto">🐂 Parto Previsto</option>
+                                <option value="revision">🩺 Revisión Veterinaria</option>
+                                <option value="desparasitacion">🪱 Desparasitación</option>
+                                <option value="inseminacion">🧬 Inseminación</option>
+                                <option value="seca">🥛 Inicio Secado</option>
+                                <option value="otro">📋 Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label for="eventoVaca">Vaca</label><select id="eventoVaca"><option value="">Todas / General</option></select></div>
+                        <div class="form-group full-width"><label for="eventoDescripcion">Descripción</label><input type="text" id="eventoDescripcion" placeholder="Detalle del evento..." required></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Guardar</button>
+                        <button type="button" class="btn-secondary" id="cancelEvento">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="calendario-grid">
+                <div class="card calendario-card">
+                    <h3>📅 Próximos Eventos</h3>
+                    <div id="proximosEventos" class="eventos-list"></div>
+                </div>
+                <div class="card calendario-card">
+                    <h3>⚠️ Eventos Vencidos</h3>
+                    <div id="eventosVencidos" class="eventos-list"></div>
+                </div>
+                <div class="card calendario-card">
+                    <h3>📋 Todos los Eventos</h3>
+                    <div id="todosEventos" class="eventos-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RANKING -->
+        <section id="ranking" class="section">
+            <div class="section-header">
+                <h2>Ranking de Producción</h2>
+                <select id="rankingPeriodo" class="filter-select">
+                    <option value="mes">Este Mes</option>
+                    <option value="anio">Este Año</option>
+                    <option value="todo">Todo</option>
+                </select>
+            </div>
+            <div class="ranking-grid" id="rankingGrid"></div>
+        </section>
+
+        <!-- INFORMES -->
+        <section id="informes" class="section">
+            <div class="section-header">
+                <h2>Informes y Balance</h2>
+                <div class="informe-filters">
+                    <select id="informeMes" class="filter-select">
+                        <option value="">Todos los meses</option>
+                        <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+                        <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+                        <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+                        <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+                    </select>
+                    <select id="informeAnio" class="filter-select"></select>
+                    <button class="btn-primary" id="btnGenerarInforme">Generar Informe</button>
+                    <button class="btn-pdf" id="btnExportPDF">📄 Exportar PDF</button>
+                </div>
+            </div>
+            <div class="informe-content" id="informeContent">
+                <div class="informe-resumen">
+                    <div class="informe-card"><h3>Total Ingresos</h3><span class="informe-value positivo" id="informeIngresos">0 €</span></div>
+                    <div class="informe-card"><h3>Total Gastos</h3><span class="informe-value negativo" id="informeGastos">0 €</span></div>
+                    <div class="informe-card"><h3>Beneficio Neto</h3><span class="informe-value" id="informeBeneficio">0 €</span></div>
+                    <div class="informe-card"><h3>Producción Total</h3><span class="informe-value" id="informeProduccion">0 L</span></div>
+                </div>
+                <div class="informe-grid">
+                    <div class="card"><h3>Gastos por Categoría</h3><canvas id="chartGastosCategoria"></canvas></div>
+                    <div class="card"><h3>Ingresos vs Gastos (Mensual)</h3><canvas id="chartIngresosGastos"></canvas></div>
+                    <div class="card"><h3>Producción Mensual (Litros)</h3><canvas id="chartProduccionMensual"></canvas></div>
+                    <div class="card"><h3>Desglose de Gastos</h3><div id="desgloseGastos" class="desglose-list"></div></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL VACA -->
+    <div class="modal" id="modalVaca">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <h2 id="modalTitle">Añadir Vaca</h2>
+            <form id="vacaForm">
+                <input type="hidden" id="vacaId">
+                <div class="form-grid">
+                    <div class="form-group"><label for="vacaNumero">Nº Identificación</label><input type="text" id="vacaNumero" required placeholder="Ej: V-001"></div>
+                    <div class="form-group"><label for="vacaNombre">Nombre</label><input type="text" id="vacaNombre" placeholder="Ej: Bonita"></div>
+                    <div class="form-group">
+                        <label for="vacaRaza">Raza</label>
+                        <select id="vacaRaza">
+                            <option value="frisona">Frisona</option><option value="rubia-gallega">Rubia Gallega</option>
+                            <option value="asturiana">Asturiana de los Valles</option><option value="jersey">Jersey</option>
+                            <option value="parda-alpina">Parda Alpina</option><option value="otra">Otra</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="vacaFechaNac">Fecha Nacimiento</label><input type="date" id="vacaFechaNac"></div>
+                    <div class="form-group">
+                        <label for="vacaEstado">Estado</label>
+                        <select id="vacaEstado">
+                            <option value="ordeño">En ordeño</option><option value="seca">Seca</option>
+                            <option value="gestante">Gestante</option><option value="ternera">Ternera</option>
+                            <option value="baja">Baja</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="vacaPartos">Nº Partos</label><input type="number" id="vacaPartos" min="0" value="0"></div>
+                    <div class="form-group"><label for="vacaPeso">Peso (kg)</label><input type="number" id="vacaPeso" step="1" min="0" placeholder="600"></div>
+                    <div class="form-group full-width"><label for="vacaNotas">Notas</label><textarea id="vacaNotas" rows="3" placeholder="Observaciones, historial médico, etc."></textarea></div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Guardar</button>
+                    <button type="button" class="btn-secondary" id="cancelVaca">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE VACA -->
+    <div class="modal" id="modalDetalleVaca">
+        <div class="modal-content modal-lg">
+            <button class="modal-close" id="modalDetalleClose">&times;</button>
+            <div id="detalleVacaContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL RESET -->
+    <div class="modal" id="modalReset">
+        <div class="modal-content modal-sm">
+            <button class="modal-close" id="modalResetClose">&times;</button>
+            <h2 style="text-align:center; margin-bottom:10px;">🗑️ Borrar Todo</h2>
+            <p style="text-align:center; color:var(--gray-600); margin-bottom:20px;">Introduce el código de seguridad para eliminar todos los datos:</p>
+            <input type="password" id="resetCode" placeholder="Código..." style="width:100%; padding:12px; font-size:1.2rem; text-align:center; border:2px solid var(--gray-200); border-radius:8px; margin-bottom:10px; background:var(--white); color:var(--text-main);">
+            <p id="resetError" style="color:var(--danger); text-align:center; margin-bottom:10px; display:none; font-size:0.9rem;">❌ Código incorrecto</p>
+            <div class="form-actions" style="justify-content:center; gap:10px;">
+                <button class="btn-primary" id="confirmReset" style="background:var(--danger);">Confirmar</button>
+                <button class="btn-secondary" id="cancelReset">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+
+    <!-- PWA Install Banner -->
+    <div id="installBanner" class="install-banner hidden">
+        <div class="banner-content">
+            <span class="banner-icon">📱</span>
+            <div class="banner-text">
+                <strong>Instalar App</strong>
+                <span>Accede rápido desde tu móvil</span>
+            </div>
+            <button class="btn-install" id="btnInstall">Instalar</button>
+            <button class="btn-dismiss" id="btnDismiss">&times;</button>
+        </div>
+    </div>
+
+    <!-- MODAL SYNC -->
+    <div class="modal" id="modalSync">
+        <div class="modal-content">
+            <button class="modal-close" id="modalSyncClose">&times;</button>
+            <h2>🔄 Sincronizar Dispositivos</h2>
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:15px;">
+                Copia este código en el otro dispositivo para sincronizar los datos.
+            </p>
+            <div class="sync-code-area">
+                <label style="font-weight:600; font-size:0.85rem; margin-bottom:5px; display:block;">Código de sincronización:</label>
+                <textarea id="syncCodeOutput" readonly placeholder="Genera un código para exportar..."></textarea>
+            </div>
+            <div class="sync-actions">
+                <button class="btn-copy" id="btnGenerateSync">📤 Generar Código</button>
+                <button class="btn-copy" id="btnCopySync">📋 Copiar</button>
+            </div>
+            <hr style="margin:20px 0; border:none; border-top:1px solid var(--border);">
+            <div class="sync-code-area">
+                <label style="font-weight:600; font-size:0.85rem; margin-bottom:5px; display:block;">Pegar código recibido:</label>
+                <textarea id="syncCodeInput" placeholder="Pega aquí el código del otro dispositivo..."></textarea>
+            </div>
+            <div class="sync-actions">
+                <button class="btn-paste" id="btnImportSync">📥 Importar Datos</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW failed:', err));
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.classList.remove('hidden');
+        });
+
+        document.getElementById('btnInstall').addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') notify('App instalada!');
+            deferredPrompt = null;
+            installBanner.classList.add('hidden');
+        });
+
+        document.getElementById('btnDismiss').addEventListener('click', () => {
+            installBanner.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
