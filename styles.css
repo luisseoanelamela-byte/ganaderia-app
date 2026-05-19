@@ -103,6 +103,25 @@ body::before {
     z-index: 0;
 }
 
+/* SIDEBAR OVERLAY */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
 /* SIDEBAR */
 #sidebar {
     width: 260px;
@@ -1315,22 +1334,12 @@ body::before {
         transform: translateX(-100%);
         width: 280px;
         box-shadow: none;
+        z-index: 1000;
     }
 
     #sidebar.mobile-open {
         transform: translateX(0);
         box-shadow: 4px 0 30px rgba(0, 0, 0, 0.3);
-    }
-
-    #sidebar.mobile-open::after {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 280px;
-        width: calc(100vw - 280px);
-        height: 100vh;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: -1;
     }
 
     #mainContent {
@@ -1342,6 +1351,10 @@ body::before {
         display: block;
         font-size: 1.4rem;
         padding: 6px;
+        background: none;
+        border: none;
+        color: var(--text-main);
+        cursor: pointer;
     }
 
     .top-bar {
@@ -1350,21 +1363,23 @@ body::before {
     }
 
     .top-bar h1 {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
     }
 
     .top-actions {
         width: 100%;
         justify-content: flex-end;
         gap: 6px;
+        flex-wrap: nowrap;
     }
 
     .top-actions .btn-excel,
     .top-actions .btn-backup-rapido,
+    .top-actions .btn-sync,
     .top-actions .btn-import,
     .top-actions .btn-reset,
     .top-actions .btn-pdf {
-        padding: 6px 10px;
+        padding: 6px 8px;
         font-size: 0.75rem;
     }
 
@@ -1505,12 +1520,18 @@ body::before {
         grid-template-columns: 1fr;
     }
 
-    .top-actions .btn-excel span,
-    .top-actions .btn-backup-rapido span,
-    .top-actions .btn-import span,
-    .top-actions .btn-reset span,
-    .top-actions .btn-pdf span {
-        display: none;
+    .top-actions {
+        gap: 4px;
+    }
+
+    .top-actions .btn-excel,
+    .top-actions .btn-backup-rapido,
+    .top-actions .btn-sync,
+    .top-actions .btn-import,
+    .top-actions .btn-reset,
+    .top-actions .btn-pdf {
+        padding: 6px 6px;
+        font-size: 0.7rem;
     }
 }
 

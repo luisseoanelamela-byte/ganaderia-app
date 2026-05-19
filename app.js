@@ -118,12 +118,47 @@ navLinks.forEach(link => {
 // Sidebar toggle
 const menuToggle = document.getElementById('menuToggle');
 const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+function openSidebar() {
+    sidebar.classList.add('mobile-open');
+    sidebarOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeSidebar() {
+    sidebar.classList.remove('mobile-open');
+    sidebarOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
 
 menuToggle.addEventListener('click', () => {
     if (window.innerWidth <= 768) {
-        sidebar.classList.toggle('mobile-open');
+        if (sidebar.classList.contains('mobile-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
     } else {
         sidebar.classList.toggle('collapsed');
+    }
+});
+
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+// Close sidebar when clicking nav link on mobile
+document.querySelectorAll('.nav-links li a').forEach(link => {
+    link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+            closeSidebar();
+        }
+    });
+});
+
+// Close sidebar on resize to desktop
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+        closeSidebar();
     }
 });
 
